@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>University Students</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #17233c; }
+    h1 { border-bottom: 4px solid #1f4e9c; padding-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #d5dbe6; }
+    input, button { padding: 8px; margin: 0 4px 8px 0; font: inherit; }
+    #message { color: #b00020; }
+    th { background: #1f4e9c; color: white; }
+  </style>
+</head>
+<body>
+  <h1>University students</h1>
+  <form id="form">
+    <input id="name" placeholder="Name" required>
+    <input id="age" type="number" min="1" placeholder="Age" required>
+    <input id="department" placeholder="Department" required>
+    <button id="save">Add student</button>
+    <button type="button" id="cancel" hidden>Cancel</button>
+  </form>
+  <p id="message" role="alert"></p>
+  <p id="status">Loading...</p>
+  <table>
+    <thead><tr><th>Name</th><th>Age</th><th>Department</th><th>Actions</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let editingId = null;
+
+    async function request(url, method = "GET", body) {
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body && JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message);
+      return data;
+    }
+
+    function addButton(cell, text, onClick) {
+      const button = document.createElement("button");
+      button.textContent = text;
+      button.onclick = onClick;
+      cell.append(button);
+    }
+
+    function resetForm() {
+      editingId = null;
+      $("form").reset();
+      $("save").textContent = "Add student";
+      $("cancel").hidden = true;
+    }
+
+    async function loadStudents() {
+      try {
+        const students = await request("/students");
+        $("rows").replaceChildren();
+        for (const s of students) {
+          const row = $("rows").insertRow();
+          for (const value of [s.name, s.age, s.department]) {
+            row.insertCell().textContent = value;
+          }
+          const actions = row.insertCell();
+          addButton(actions, "Edit", () => {
+            editingId = s._id;
+            $("name").value = s.name;
+            $("age").value = s.age;
+            $("department").value = s.department;
+            $("save").textContent = "Save changes";
+            $("cancel").hidden = false;
+          });
+          addButton(actions, "Delete", async () => {
+            if (!confirm("Delete " + s.name + "?")) return;
+            $("message").textContent = "";
+            try {
+              await request("/students/" + s._id, "DELETE");
+              if (editingId === s._id) resetForm();
+            } catch (error) {
+              $("message").textContent = error.message;
+            }
+            loadStudents();
+          });
+        }
+        $("status").textContent = students.length ? "" : "No students found.";
+      } catch (error) {
+        $("status").textContent = "Could not load students: " + error.message;
+      }
+    }
+
+    $("form").onsubmit = async (event) => {
+      event.preventDefault();
+      $("message").textContent = "";
+      const student = {
+        name: $("name").value,
+        age: $("age").value,
+        department: $("department").value,
+      };
+      try {
+        if (editingId) await request("/students/" + editingId, "PATCH", student);
+        else await request("/students", "POST", student);
+        resetForm();
+        loadStudents();
+      } catch (error) {
+        $("message").textContent = error.message;
+      }
+    };
+
+    $("cancel").onclick = resetForm;
+    loadStudents();
+  </script>
+</body>
+</html>
