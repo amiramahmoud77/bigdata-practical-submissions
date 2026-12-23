@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Corner 🌿</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f8f1;
+      margin: 0;
+      color: #1b3a1f;
+    }
+    header {
+      background: #2e7d32;
+      color: white;
+      text-align: center;
+      padding: 28px 16px;
+    }
+    header h1 { margin: 0 0 6px; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    #message { color: #b00020; min-height: 22px; }
+    #message.success { color: #2e7d32; }
+
+    .stats { display: flex; gap: 12px; margin-bottom: 16px; }
+    .stat {
+      flex: 1; background: white; border-radius: 12px;
+      padding: 14px; text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+    .stat b { display: block; font-size: 22px; color: #2e7d32; }
+
+    #search {
+      width: 100%; padding: 12px; font-size: 16px;
+      border: 2px solid #c8e6c9; border-radius: 10px; margin-bottom: 20px;
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: white; border-radius: 14px; padding: 18px;
+      text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+    .card .emoji { font-size: 48px; }
+    .card h3 { margin: 8px 0; }
+    .card p { margin: 4px 0; font-size: 14px; }
+    .price { color: #2e7d32; font-weight: bold; font-size: 18px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .actions button {
+      flex: 1; padding: 8px; border: none; border-radius: 8px;
+      cursor: pointer; font-size: 14px; color: white;
+    }
+    .btn-edit { background: #1976d2; }
+    .btn-edit:hover { background: #0d47a1; }
+    .btn-delete { background: #d32f2f; }
+    .btn-delete:hover { background: #b71c1c; }
+
+    form {
+      background: white; border-radius: 12px; padding: 16px;
+      margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.08);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;
+    }
+    form.editing { border: 2px solid #1976d2; }
+    form input { padding: 10px; border: 2px solid #c8e6c9; border-radius: 8px; font-size: 14px; }
+    form button {
+      background: #2e7d32; color: white; border: none; border-radius: 8px;
+      padding: 10px; font-size: 15px; cursor: pointer;
+    }
+    form button:hover { background: #1b5e20; }
+    #cancelBtn { background: #757575; display: none; }
+    #cancelBtn:hover { background: #424242; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌿 Green Corner</h1>
+    <div>Your little plant shop</div>
+  </header>
+
+  <main>
+    <p id="message"></p>
+
+    <form id="addForm">
+      <input id="fName" placeholder="Plant name" required>
+      <input id="fEmoji" placeholder="Emoji (🌿)" maxlength="4">
+      <input id="fPrice" type="number" placeholder="Price" min="0" required>
+      <input id="fQty" type="number" placeholder="Quantity" min="0" required>
+      <input id="fWater" type="number" placeholder="Water every (days)" min="1">
+      <button type="submit" id="submitBtn">➕ Add plant</button>
+      <button type="button" id="cancelBtn">✖ Cancel</button>
+    </form>
+
+    <div class="stats">
+      <div class="stat"><b id="statCount">0</b>Plants</div>
+      <div class="stat"><b id="statStock">0</b>In stock</div>
+    </div>
+
+    <input id="search" type="text" placeholder="Search for a plant...">
+
+    <div id="grid"></div>
+  </main>
+
+  <script>
+    const grid = document.getElementById('grid');
+    const message = document.getElementById('message');
+    const search = document.getElementById('search');
+    const form = document.getElementById('addForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    let allPlants = [];
+    let editingId = null; 
+
+    function showMessage(text, ok) {
+      message.textContent = text;
+      message.className = ok ? 'success' : '';
+    }
+
+    async function loadPlants() {
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) throw new Error('Server error');
+        allPlants = await res.json();
+        render();
+      } catch (err) {
+        showMessage('Could not load plants.', false);
+      }
+    }
+
+    function makeLine(text, className) {
+      const el = document.createElement('p');
+      el.textContent = text;
+      if (className) el.className = className;
+      return el;
+    }
+
+    function render() {
+      const term = search.value.trim().toLowerCase();
+      const plants = allPlants.filter((p) =>
+        p.name.toLowerCase().includes(term)
+      );
+
+      grid.innerHTML = '';
+      plants.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const emoji = document.createElement('div');
+        emoji.className = 'emoji';
+        emoji.textContent = p.emoji || '🪴';
+
+        const title = document.createElement('h3');
+        title.textContent = p.name;
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-edit';
+        editBtn.textContent = ' Edit';
+        editBtn.addEventListener('click', () => startEdit(p));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-delete';
+        delBtn.textContent = '🗑 Delete';
+        delBtn.addEventListener('click', () => deletePlant(p));
+
+        actions.append(editBtn, delBtn);
+
+        card.append(
+          emoji,
+          title,
+          makeLine(p.price + ' EGP', 'price'),
+          makeLine('In stock: ' + p.quantity),
+          makeLine('💧 Water every ' + p.waterEvery + ' days'),
+          actions
+        );
+        grid.appendChild(card);
+      });
+
+      document.getElementById('statCount').textContent = allPlants.length;
+      document.getElementById('statStock').textContent =
+        allPlants.reduce((sum, p) => sum + Number(p.quantity), 0);
+    }
+
+
+    function startEdit(p) {
+      editingId = p._id;
+      document.getElementById('fName').value = p.name;
+      document.getElementById('fEmoji').value = p.emoji || '';
+      document.getElementById('fPrice').value = p.price;
+      document.getElementById('fQty').value = p.quantity;
+      document.getElementById('fWater').value = p.waterEvery;
+
+      form.classList.add('editing');
+      submitBtn.textContent = '💾 Save changes';
+      cancelBtn.style.display = 'block';
+      showMessage('Editing "' + p.name + '"', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stopEdit() {
+      editingId = null;
+      form.reset();
+      form.classList.remove('editing');
+      submitBtn.textContent = '➕ Add plant';
+      cancelBtn.style.display = 'none';
+    }
+
+    cancelBtn.addEventListener('click', () => {
+      stopEdit();
+      showMessage('', true);
+    });
+
+    // ---- add or update----
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const plant = {
+        name: document.getElementById('fName').value,
+        emoji: document.getElementById('fEmoji').value,
+        price: document.getElementById('fPrice').value,
+        quantity: document.getElementById('fQty').value,
+        waterEvery: document.getElementById('fWater').value,
+      };
+
+      const isEditing = editingId !== null;
+      const url = isEditing ? '/api/products/' + editingId : '/api/products';
+      const method = isEditing ? 'PATCH' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(plant),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage( data.error, false);
+          if (res.status === 404) {
+            stopEdit();
+            loadPlants(); 
+          }
+          return;
+        }
+
+        stopEdit();
+        showMessage(isEditing ? 'Plant updated!' : ' Plant added!', true);
+        loadPlants();
+      } catch (err) {
+        showMessage('Could not reach the server', false);
+      }
+    });
+
+    // ---- delete----
+    async function deletePlant(p) {
+      if (!confirm('Delete "' + p.name + '"?')) return;
+
+      try {
+        const res = await fetch('/api/products/' + p._id, { method: 'DELETE' });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage( data.error, false);
+          loadPlants();
+          return;
+        }
+
+        if (editingId === p._id) stopEdit();
+        showMessage(' Plant deleted', true);
+        loadPlants();
+      } catch (err) {
+        showMessage(' Could not reach the server', false);
+      }
+    }
+
+    search.addEventListener('input', render);
+    loadPlants();
+  </script>
+</body>
+</html>
