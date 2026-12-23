@@ -1,0 +1,24 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: ahmed-mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  web:
+    build: .
+    container_name: ahmed-web
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      PORT: 3000
+      MONGO_URI: mongodb://mongo:27017/ahmed_lab
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:

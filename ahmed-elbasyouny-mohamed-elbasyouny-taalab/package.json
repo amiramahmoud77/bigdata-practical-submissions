@@ -1,0 +1,15 @@
+{
+  "name": "ahmed-library-crud",
+  "version": "1.0.0",
+  "description": "Library catalogue with full CRUD on Node, Express and MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.6.1"
+  }
+}
