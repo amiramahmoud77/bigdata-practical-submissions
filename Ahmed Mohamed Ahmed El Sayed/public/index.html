@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px 7%;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #64748b;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .stat-card h3 {
+            font-size: 30px;
+            color: #2563eb;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-bottom: 22px;
+            color: #172554;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+        }
+
+        .primary-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .cancel-btn {
+            width: 100%;
+            padding: 12px;
+            background: #e2e8f0;
+            color: #334155;
+            margin-top: 10px;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            margin: 0;
+        }
+
+        .search-input {
+            width: 200px;
+            margin: 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #334155;
+            text-align: left;
+            padding: 15px 12px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .genre {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .rating {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .edit-btn {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 8px 11px;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 8px 11px;
+        }
+
+        .edit-btn:hover,
+        .delete-btn:hover {
+            opacity: 0.75;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #2563eb;
+            line-height: 1.5;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .table-heading {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            header {
+                padding: 22px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎬 Movie Manager</h1>
+    <p>Movie Collection Management System</p>
+</header>
+
+<div class="container">
+
+    <section class="welcome">
+        <h2>Dashboard</h2>
+        <p>Manage your movies, ratings and information easily.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Movies</p>
+            <h3 id="totalMovies">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Average Rating</p>
+            <h3 id="averageRating">0.0</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Highest Rating</p>
+            <h3 id="topRating">0.0</h3>
+        </div>
+
+    </section>
+
+    <section class="main-content">
+
+        <div class="card">
+
+            <h2 id="formTitle">Add New Movie</h2>
+
+            <form id="movieForm">
+
+                <label for="title">Movie Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Enter movie title"
+                    required
+                >
+
+                <label for="genre">Movie Genre</label>
+                <input
+                    type="text"
+                    id="genre"
+                    placeholder="Enter movie genre"
+                    required
+                >
+
+                <label for="rating">Movie Rating</label>
+                <input
+                    type="number"
+                    id="rating"
+                    placeholder="Rating from 0 to 10"
+                    min="0"
+                    max="10"
+                    step="0.1"
+                    required
+                >
+
+                <button type="submit" class="primary-btn" id="submitBtn">
+                    Add Movie
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    id="cancelBtn"
+                    hidden
+                    onclick="resetForm()"
+                >
+                    Cancel
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </div>
+
+        <div class="card">
+
+            <div class="table-heading">
+                <h2>Movies List</h2>
+
+                <input
+                    type="search"
+                    class="search-input"
+                    id="search"
+                    placeholder="Search movies..."
+                >
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Movie Title</th>
+                            <th>Genre</th>
+                            <th>Rating</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="moviesTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    Movie Management System | Powered by Node.js & MongoDB
+</footer>
+
+<script>
+    const API_URL = '/api/movies';
+
+    const form = document.getElementById('movieForm');
+    const titleInput = document.getElementById('title');
+    const genreInput = document.getElementById('genre');
+    const ratingInput = document.getElementById('rating');
+    const moviesTable = document.getElementById('moviesTable');
+    const message = document.getElementById('message');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const formTitle = document.getElementById('formTitle');
+    const searchInput = document.getElementById('search');
+
+    let editingId = null;
+    let allMovies = [];
+
+    async function loadMovies() {
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error('Failed to load movies');
+            }
+
+            allMovies = await response.json();
+
+            displayMovies(allMovies);
+            updateStats(allMovies);
+
+        } catch (error) {
+            message.textContent = 'Unable to connect to server.';
+        }
+    }
+
+    function updateStats(movies) {
+        const total = movies.length;
+
+        const average = total
+            ? movies.reduce((sum, movie) => sum + Number(movie.rating), 0) / total
+            : 0;
+
+        const highest = total
+            ? Math.max(...movies.map(movie => Number(movie.rating)))
+            : 0;
+
+        document.getElementById('totalMovies').textContent = total;
+        document.getElementById('averageRating').textContent = average.toFixed(1);
+        document.getElementById('topRating').textContent = highest.toFixed(1);
+    }
+
+    function displayMovies(movies) {
+        moviesTable.innerHTML = '';
+
+        if (movies.length === 0) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+
+            cell.colSpan = 4;
+            cell.className = 'empty';
+            cell.textContent = 'No movies found. Add your first movie!';
+
+            row.appendChild(cell);
+            moviesTable.appendChild(row);
+            return;
+        }
+
+        movies.forEach(movie => {
+            const row = document.createElement('tr');
+
+            const titleCell = document.createElement('td');
+            titleCell.textContent = movie.title;
+
+            const genreCell = document.createElement('td');
+            const genreBadge = document.createElement('span');
+
+            genreBadge.className = 'genre';
+            genreBadge.textContent = movie.genre;
+            genreCell.appendChild(genreBadge);
+
+            const ratingCell = document.createElement('td');
+            ratingCell.className = 'rating';
+            ratingCell.textContent = '★ ' + Number(movie.rating).toFixed(1);
+
+            const actionsCell = document.createElement('td');
+            const actions = document.createElement('div');
+
+            actions.className = 'actions';
+
+            const editButton = document.createElement('button');
+            editButton.className = 'edit-btn';
+            editButton.textContent = 'Edit';
+            editButton.onclick = () => editMovie(movie);
+
+            const deleteButton = document.createElement('button');
+            deleteButton.className = 'delete-btn';
+            deleteButton.textContent = 'Delete';
+            deleteButton.onclick = () => deleteMovie(movie._id);
+
+            actions.append(editButton, deleteButton);
+            actionsCell.appendChild(actions);
+
+            row.append(
+                titleCell,
+                genreCell,
+                ratingCell,
+                actionsCell
+            );
+
+            moviesTable.appendChild(row);
+        });
+    }
+
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const movie = {
+            title: titleInput.value.trim(),
+            genre: genreInput.value.trim(),
+            rating: ratingInput.value
+        };
+
+        try {
+            const response = await fetch(
+                editingId ? `${API_URL}/${editingId}` : API_URL,
+                {
+                    method: editingId ? 'PATCH' : 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(movie)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                message.textContent = result.error || 'Operation failed';
+                return;
+            }
+
+            message.textContent = editingId
+                ? 'Movie updated successfully!'
+                : 'Movie added successfully!';
+
+            resetForm();
+            await loadMovies();
+
+        } catch (error) {
+            message.textContent = 'Server connection failed.';
+        }
+    });
+
+    function editMovie(movie) {
+        editingId = movie._id;
+
+        titleInput.value = movie.title;
+        genreInput.value = movie.genre;
+        ratingInput.value = movie.rating;
+
+        submitBtn.textContent = 'Update Movie';
+        formTitle.textContent = 'Edit Movie';
+        cancelBtn.hidden = false;
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+    async function deleteMovie(id) {
+        if (!confirm('Are you sure you want to delete this movie?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                message.textContent = result.error || 'Delete failed';
+                return;
+            }
+
+            message.textContent = 'Movie deleted successfully!';
+
+            if (editingId === id) {
+                resetForm();
+            }
+
+            await loadMovies();
+
+        } catch (error) {
+            message.textContent = 'Server connection failed.';
+        }
+    }
+
+    function resetForm() {
+        form.reset();
+        editingId = null;
+
+        submitBtn.textContent = 'Add Movie';
+        formTitle.textContent = 'Add New Movie';
+        cancelBtn.hidden = true;
+    }
+
+    searchInput.addEventListener('input', function() {
+        const searchValue = this.value.toLowerCase().trim();
+
+        const filteredMovies = allMovies.filter(movie =>
+            movie.title.toLowerCase().includes(searchValue) ||
+            movie.genre.toLowerCase().includes(searchValue)
+        );
+
+        displayMovies(filteredMovies);
+    });
+
+    loadMovies();
+</script>
+
+</body>
+</html>
+
+
