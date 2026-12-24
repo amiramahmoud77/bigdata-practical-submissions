@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Awad Shop — Product List</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f766e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Awad Shop</h1>
+        <p class="subtitle">Product list — stock managed from the database</p>
+      </div>
+      <div class="stats" aria-label="Shop summary">
+        <div class="stat">
+          <span class="stat-value" id="stat-count">–</span>
+          <span class="stat-label">products</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-value">–</span>
+          <span class="stat-label">stock value</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <p id="status" class="status" aria-live="polite"></p>
+
+    <section class="card form-card" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add a product</h2>
+      <form id="add-form" novalidate>
+        <div class="field">
+          <label for="name">Name *</label>
+          <input id="name" name="name" type="text" required maxlength="100" placeholder="Product name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="price">Price ($) *</label>
+          <input id="price" name="price" type="number" required min="0.01" step="0.01" inputmode="decimal" placeholder="9.99" />
+        </div>
+        <div class="field">
+          <label for="category">Category *</label>
+          <input id="category" name="category" type="text" required maxlength="50" placeholder="Category" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="stock">Stock *</label>
+          <input id="stock" name="stock" type="number" required min="0" step="1" inputmode="numeric" placeholder="10" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="add-submit">Add product</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-heading">
+      <div class="list-head">
+        <h2 id="list-heading">Products</h2>
+        <div class="field search-field">
+          <label for="search">Search</label>
+          <input id="search" type="search" placeholder="Name or category…" autocomplete="off" />
+        </div>
+      </div>
+      <p id="empty" class="empty" hidden>No products yet. Add the first one with the form above.</p>
+      <p id="no-match" class="empty" hidden>No products match your search.</p>
+      <div id="products" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Awad Shop — Big Data practical exam · Express + MongoDB</div>
+  </footer>
+
+  <div id="modal-overlay" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">Delete this product?</h2>
+      <p id="modal-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="container">This page needs JavaScript to load products from the server.</p></noscript>
+  <script src="/app.js"></script>
+</body>
+</html>

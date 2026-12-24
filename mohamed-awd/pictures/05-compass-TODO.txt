@@ -1,0 +1,24 @@
+TODO — take this screenshot yourself with MongoDB Compass (not faked).
+
+I could not drive MongoDB Compass from this machine (Compass is not
+installed here and there is no GUI automation for it), so instead of
+faking a screenshot, here is exactly what to capture — it takes a minute:
+
+1. Start the stack (from this project folder):
+       docker compose up --build
+   (MongoDB is published on 127.0.0.1:27017.)
+
+2. Open MongoDB Compass and connect to:
+       mongodb://127.0.0.1:27017/shopdb
+
+3. Open database `shopdb` -> collection `products`.
+   You should see the 6 seed products (Wireless Headphones,
+   Cotton T-Shirt, Ceramic Mug, Notebook A5, Yoga Mat, Desk Lamp) —
+   or your own products if you added/edited any in the page.
+
+4. Take a full-window screenshot showing the documents, save it as
+   `05-compass.png` in this `pictures` folder, and delete this
+   `05-compass-TODO.txt` file (or keep both).
+
+Everything else in `pictures` (01–04 and 06) are real, unedited captures
+taken from the running site and terminal on 2026-12-24.
