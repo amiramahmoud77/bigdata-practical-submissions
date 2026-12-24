@@ -1,4 +1,4 @@
-// Front-end for Awad Shop.
+// Front-end for Zad Market.
 // Every product shown here comes from the server (GET /api/products).
 // Nothing is hard-coded in this page: add / edit / delete go to the API,
 // which saves the change in MongoDB, and the list is then reloaded.

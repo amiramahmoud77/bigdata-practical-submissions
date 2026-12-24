@@ -1,4 +1,4 @@
-# Awad Shop — Product List
+# Zad Market — Product List
 
 Small shop product-list website built for the Big Data practical exam.
 Every product field shown in the page is loaded from MongoDB through the
